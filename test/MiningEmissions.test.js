@@ -48,5 +48,9 @@ describe("Mining emissions proposal (read-only)", function () {
     for (const id of ["mineBtn", "minePill", "cooldownMsg", "statusMsg", "gasEstimate", "progressFill"]) {
       expect(html.match(new RegExp(`id="${id}"`, "g"))).to.have.length(1);
     }
+    expect(html).to.include("Concentration disclosure:");
+    expect(html).to.include("Review founder position — do not add funds for this link");
+    expect(html).to.include("https://www.dextools.io/app/base/pair-explorer/0x14c457506122cc78ebeb10a46b4d2cdac3083ef0");
+    expect(html).to.not.include("Add Liquidity");
   });
 });
