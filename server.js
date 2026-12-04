@@ -3,28 +3,80 @@ const fs = require("fs");
 const path = require("path");
 
 const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || "127.0.0.1";
 const PUBLIC_DIR = path.join(__dirname, "public");
 
-const server = http.createServer((req, res) => {
-  let filePath = path.join(PUBLIC_DIR, req.url === "/" ? "index.html" : req.url);
-  const ext = path.extname(filePath);
-  let contentType = "text/html";
+const CONTENT_TYPES = Object.freeze({
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+});
 
-  if (ext === ".js") contentType = "text/javascript";
-  if (ext === ".css") contentType = "text/css";
-  if (ext === ".json") contentType = "application/json";
+async function resolvePublicFile(requestUrl) {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(requestUrl, "http://localhost").pathname);
+  } catch {
+    return null;
+  }
+  if (pathname.includes("\0") || pathname.split("/").some((part) => part === ".." || part.startsWith("."))) {
+    return null;
+  }
+  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const candidate = path.resolve(PUBLIC_DIR, relativePath);
+  if (candidate !== PUBLIC_DIR && !candidate.startsWith(`${PUBLIC_DIR}${path.sep}`)) return null;
+  try {
+    const realPath = await fs.promises.realpath(candidate);
+    if (realPath !== PUBLIC_DIR && !realPath.startsWith(`${PUBLIC_DIR}${path.sep}`)) return null;
+    const stat = await fs.promises.stat(realPath);
+    return stat.isFile() ? realPath : null;
+  } catch {
+    return null;
+  }
+}
 
-  fs.readFile(filePath, (err, content) => {
-    if (err) {
-      res.writeHead(404, { "Content-Type": "text/plain" });
+function createServer() {
+  return http.createServer(async (req, res) => {
+    if (!["GET", "HEAD"].includes(req.method)) {
+      res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8", Allow: "GET, HEAD" });
+      res.end("405 Method Not Allowed");
+      return;
+    }
+    const filePath = await resolvePublicFile(req.url);
+    if (!filePath) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("404 Not Found");
-    } else {
-      res.writeHead(200, { "Content-Type": contentType });
-      res.end(content);
+      return;
+    }
+    try {
+      const stat = await fs.promises.stat(filePath);
+      const contentType = CONTENT_TYPES[path.extname(filePath).toLowerCase()] || "application/octet-stream";
+      res.writeHead(200, {
+        "Content-Type": contentType,
+        "Content-Length": stat.size,
+        "X-Content-Type-Options": "nosniff",
+      });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      fs.createReadStream(filePath).pipe(res);
+    } catch {
+      if (!res.headersSent) res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("404 Not Found");
     }
   });
-});
+}
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`🚀 ZBTC dApp Server running at http://localhost:${PORT} and http://0.0.0.0:${PORT}`);
-});
+if (require.main === module) {
+  createServer().listen(PORT, HOST, () => {
+    console.log(`ZBTC dApp Server running at http://${HOST}:${PORT}`);
+  });
+}
+
+module.exports = { createServer, resolvePublicFile };

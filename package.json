@@ -28,5 +28,10 @@
   "type": "commonjs",
   "dependencies": {
     "ethers": "^6.17.0"
+  },
+  "overrides": {
+    "ethers": {
+      "ws": "^8.23.0"
+    }
   }
 }
