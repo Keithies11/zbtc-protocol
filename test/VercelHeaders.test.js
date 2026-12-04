@@ -1,8 +1,10 @@
 // Guards the static-site security headers and the external-only script policy.
-const { expect } = require("chai");
-const fs = require("fs");
-const path = require("path");
+import { expect } from "chai";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "public", "index.html"), "utf8");
 const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));

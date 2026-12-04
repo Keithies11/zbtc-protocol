@@ -1,5 +1,10 @@
-const { ethers } = require("ethers");
-require("dotenv").config({ path: __dirname + "/../.env" });
+import { ethers } from "ethers";
+import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, "../.env") });
 
 async function main() {
   const newCooldownSeconds = parseInt(process.argv[2] || "60", 10);

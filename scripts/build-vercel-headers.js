@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Regenerates the security headers in vercel.json for the static miner site.
 // Run: node scripts/build-vercel-headers.js
-"use strict";
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const htmlPath = path.join(root, "public", "index.html");
 const configPath = path.join(root, "vercel.json");

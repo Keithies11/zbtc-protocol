@@ -1,6 +1,6 @@
-const assert = require("node:assert/strict");
-const http = require("node:http");
-const { createServer } = require("../server");
+import assert from "node:assert/strict";
+import http from "node:http";
+import { createServer } from "../server.js";
 
 describe("Local dApp server security", function () {
   let server;

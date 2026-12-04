@@ -1,9 +1,11 @@
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || "127.0.0.1";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
 
 const CONTENT_TYPES = Object.freeze({
@@ -17,7 +19,7 @@ const CONTENT_TYPES = Object.freeze({
   ".ico": "image/x-icon",
 });
 
-async function resolvePublicFile(requestUrl) {
+export async function resolvePublicFile(requestUrl) {
   let pathname;
   try {
     pathname = decodeURIComponent(new URL(requestUrl, "http://localhost").pathname);
@@ -40,7 +42,7 @@ async function resolvePublicFile(requestUrl) {
   }
 }
 
-function createServer() {
+export function createServer() {
   return http.createServer(async (req, res) => {
     if (!["GET", "HEAD"].includes(req.method)) {
       res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8", Allow: "GET, HEAD" });
@@ -73,10 +75,8 @@ function createServer() {
   });
 }
 
-if (require.main === module) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   createServer().listen(PORT, HOST, () => {
     console.log(`ZBTC dApp Server running at http://${HOST}:${PORT}`);
   });
 }
-
-module.exports = { createServer, resolvePublicFile };

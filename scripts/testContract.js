@@ -1,5 +1,10 @@
-const { ethers } = require("ethers");
-require("dotenv").config({ path: __dirname + "/../.env" });
+import { ethers } from "ethers";
+import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, "../.env") });
 
 const BASE_RPCS = [
   "https://base-rpc.publicnode.com",

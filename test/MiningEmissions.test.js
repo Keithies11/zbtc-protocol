@@ -1,7 +1,10 @@
-const { expect } = require("chai");
-const fs = require("fs");
-const path = require("path");
-const { buildSchedule, cooldownMinutes, formatToken, CAP_WEI, YEAR_MINUTES } = require("../scripts/mining-emissions");
+import { expect } from "chai";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildSchedule, cooldownMinutes, formatToken, CAP_WEI, YEAR_MINUTES } from "../scripts/mining-emissions.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 describe("Mining emissions proposal (read-only)", function () {
   it("uses the chosen cooldown sequence without changing the contract", function () {
@@ -22,8 +25,8 @@ describe("Mining emissions proposal (read-only)", function () {
     expect(formatToken(rows[9].mintedWei)).to.equal("20980468.75");
     expect(rows[0].elapsedMinutes).to.equal(2_000_000n);
     expect(rows[1].elapsedMinutes).to.equal(8_000_000n);
-    expect(Number(rows[0].elapsedMinutes) / YEAR_MINUTES).to.be.closeTo(3.80257054, 0.0000001);
-    expect(Number(rows[0].elapsedMinutes) / YEAR_MINUTES / 100).to.be.closeTo(0.0380257054, 0.00000001);
+    expect(Math.abs(Number(rows[0].elapsedMinutes) / YEAR_MINUTES - 3.80257054)).to.be.lessThan(0.0000001);
+    expect(Math.abs(Number(rows[0].elapsedMinutes) / YEAR_MINUTES / 100 - 0.0380257054)).to.be.lessThan(0.00000001);
     expect(rows.every((row) => row.mintedWei < CAP_WEI)).to.equal(true);
   });
 

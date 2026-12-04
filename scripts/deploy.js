@@ -1,6 +1,7 @@
-const { ethers } = require("hardhat");
+import { network } from "hardhat";
 
 async function main() {
+  const { ethers } = await network.create();
   const [deployer] = await ethers.getSigners();
   const expectedDeploymentWallet = process.env.DEPLOYMENT_WALLET_ADDRESS;
 

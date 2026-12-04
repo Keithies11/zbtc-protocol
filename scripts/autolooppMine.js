@@ -1,5 +1,7 @@
-const { ethers } = require("ethers");
-require("dotenv").config();
+import { ethers } from "ethers";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 async function main() {
   // Use Base Mainnet RPC

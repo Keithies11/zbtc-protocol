@@ -1,7 +1,10 @@
-const { ethers } = require("hardhat");
-require("dotenv").config();
+import { network } from "hardhat";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 async function main() {
+  const { ethers } = await network.create();
   const [deployer] = await ethers.getSigners();
   const personalWallet = "0xca965C054a2D563F0c72ea418f851C7f8371aaB8";
 

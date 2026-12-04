@@ -1,7 +1,8 @@
-const { expect } = require("chai");
-const { ethers } = require("hardhat");
-const { time, setStorageAt } = require("@nomicfoundation/hardhat-network-helpers");
-const { buildSchedule, CAP_WEI } = require("../scripts/mining-emissions");
+import { expect } from "chai";
+import { network } from "hardhat";
+import { buildSchedule, CAP_WEI } from "../scripts/mining-emissions.js";
+
+const { ethers, networkHelpers: { time, setStorageAt } } = await network.create();
 
 describe("ProductionZBTCv2", function () {
   let token;

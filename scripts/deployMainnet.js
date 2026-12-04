@@ -1,14 +1,17 @@
-const { ethers } = require("hardhat");
-require("dotenv").config();
+import { network } from "hardhat";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 async function main() {
+  const { ethers, networkName } = await network.create();
   const [deployer] = await ethers.getSigners();
   const founderDestination = process.env.DEPLOYMENT_WALLET_ADDRESS || deployer.address;
 
   console.log("==================================================");
   console.log("🚀 BASE MAINNET PRE-DEPLOYMENT SIMULATION & DEPLOY");
   console.log("==================================================");
-  console.log(`Network:              ${hre.network.name}`);
+  console.log(`Network:              ${networkName}`);
   console.log(`Deployer:             ${deployer.address}`);
   console.log(`Founder Destination:  ${founderDestination}`);
 
@@ -47,7 +50,7 @@ async function main() {
   console.log(`Mineable Reserve:     20,000,000 ZBTC ready for mining`);
   console.log("==================================================");
   console.log("To verify on BaseScan, run:");
-  console.log(`npx hardhat verify --network ${hre.network.name} ${tokenAddress} "${founderDestination}"`);
+  console.log(`npx hardhat verify --network ${networkName} ${tokenAddress} "${founderDestination}"`);
   console.log("==================================================");
 }
 

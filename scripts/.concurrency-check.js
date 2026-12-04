@@ -1,14 +1,15 @@
-const hre = require("hardhat");
+import { network } from "hardhat";
 
 async function main() {
-  if (!["hardhat", "localhost"].includes(hre.network.name)) {
-    throw new Error(`Refusing concurrency test on ${hre.network.name}; use a local Hardhat network.`);
+  const { ethers, networkName } = await network.create();
+  if (!["default", "hardhat", "hardhatMainnet"].includes(networkName)) {
+    throw new Error(`Refusing concurrency test on ${networkName}; use a local Hardhat network.`);
   }
 
-  const signers = await hre.ethers.getSigners();
+  const signers = await ethers.getSigners();
   if (signers.length < 20) throw new Error(`Need 20 signers, got ${signers.length}`);
 
-  const Factory = await hre.ethers.getContractFactory("ProductionZBTCv2");
+  const Factory = await ethers.getContractFactory("ProductionZBTCv2");
   const token = await Factory.deploy(signers[0].address);
   await token.waitForDeployment();
 

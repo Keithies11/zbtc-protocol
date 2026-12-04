@@ -1,28 +1,22 @@
-const { ethers, network } = require("hardhat");
-require("dotenv").config();
+import { network } from "hardhat";
+import dotenv from "dotenv";
+import { validateDeploymentEnvironment } from "./deployment-guard.js";
 
-async function main() {
-  if (!["baseSepolia", "baseMainnet"].includes(network.name)) {
-    throw new Error("Refusing deployment: select baseSepolia or baseMainnet explicitly.");
-  }
-  if (network.name === "baseMainnet" && process.env.CONFIRM_MAINNET_DEPLOY !== "YES") {
-    throw new Error("Refusing Base Mainnet deployment: set CONFIRM_MAINNET_DEPLOY=YES only after reviewing the parameters.");
-  }
-  if (network.name === "baseMainnet" && process.env.CONFIRM_NEW_TOKEN !== "DEPLOY_NEW_TOKEN_NO_UPGRADE") {
-    throw new Error("Refusing deployment: this creates a separate token, NOT an upgrade or balance migration. After separate approval, set CONFIRM_NEW_TOKEN=DEPLOY_NEW_TOKEN_NO_UPGRADE.");
-  }
-  if (network.name === "baseMainnet" && !process.env.FOUNDER_WALLET_ADDRESS) {
-    throw new Error("Mainnet deployment requires an explicit FOUNDER_WALLET_ADDRESS; refusing the default founder.");
-  }
+dotenv.config();
+
+export async function main() {
+  const connection = await network.create();
+  const { ethers, networkName } = connection;
+  validateDeploymentEnvironment(networkName);
 
   const [deployer] = await ethers.getSigners();
   if (!deployer) {
     throw new Error("No deployment signer is configured. Set a valid PRIVATE_KEY in .env.");
   }
-  const expectedChainId = network.name === "baseMainnet" ? 8453n : 84532n;
+  const expectedChainId = networkName === "baseMainnet" ? 8453n : 84532n;
   const actualNetwork = await ethers.provider.getNetwork();
   if (actualNetwork.chainId !== expectedChainId) {
-    throw new Error(`Configured network ${network.name} connected to unexpected chain ID ${actualNetwork.chainId}; expected ${expectedChainId}.`);
+    throw new Error(`Configured network ${networkName} connected to unexpected chain ID ${actualNetwork.chainId}; expected ${expectedChainId}.`);
   }
 
   const founderDestination = process.env.FOUNDER_WALLET_ADDRESS || "0x93DeEdc7e8A621C1165159bE94e957594796D15D";
@@ -34,7 +28,7 @@ async function main() {
   console.log("==================================================");
   console.log("🚀 PRODUCTION ZBTC v2 PRE-DEPLOYMENT & DEPLOY");
   console.log("==================================================");
-  console.log(`Network:              ${network.name}`);
+  console.log(`Network:              ${networkName}`);
   console.log(`Deployer:             ${deployer.address}`);
   console.log(`Founder Destination:  ${founderAddress}`);
 
@@ -77,14 +71,11 @@ async function main() {
   console.log(`Mineable Reserve:     20,000,000 ZBTC ready for mining`);
   console.log("==================================================");
   console.log("To verify on BaseScan, run:");
-  console.log(`npx hardhat verify --network ${network.name} ${tokenAddress} "${founderAddress}"`);
+  console.log(`npx hardhat verify --network ${networkName} ${tokenAddress} "${founderAddress}"`);
   console.log("==================================================");
 }
 
-module.exports = { main };
-if (require.main === module) {
-  main().catch((error) => {
-    console.error("❌ Pre-deployment error:", error.message || error);
-    process.exitCode = 1;
-  });
-}
+main().catch((error) => {
+  console.error("❌ Pre-deployment error:", error.message || error);
+  process.exitCode = 1;
+});

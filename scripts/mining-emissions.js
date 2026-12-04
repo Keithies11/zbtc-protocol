@@ -1,23 +1,25 @@
-const INITIAL_REWARD_WEI = 50n * 10n ** 18n;
-const CLAIMS_PER_EPOCH = 200_000n;
-const FOUNDER_WEI = 1_000_000n * 10n ** 18n;
-const CAP_WEI = 21_000_000n * 10n ** 18n;
-const YEAR_MINUTES = 365.25 * 24 * 60;
+import { pathToFileURL } from "node:url";
 
-function cooldownMinutes(epoch) {
+export const INITIAL_REWARD_WEI = 50n * 10n ** 18n;
+export const CLAIMS_PER_EPOCH = 200_000n;
+export const FOUNDER_WEI = 1_000_000n * 10n ** 18n;
+export const CAP_WEI = 21_000_000n * 10n ** 18n;
+export const YEAR_MINUTES = 365.25 * 24 * 60;
+
+export function cooldownMinutes(epoch) {
   if (!Number.isInteger(epoch) || epoch < 0 || epoch > 63) {
     throw new RangeError("Epoch must be an integer from 0 to 63");
   }
   return epoch === 0 ? 10n : 30n * 2n ** BigInt(epoch - 1);
 }
 
-function formatToken(wei) {
+export function formatToken(wei) {
   const scale = 10n ** 18n;
   const fraction = (wei % scale).toString().padStart(18, "0").replace(/0+$/, "");
   return `${wei / scale}${fraction ? `.${fraction}` : ""}`;
 }
 
-function buildSchedule() {
+export function buildSchedule() {
   let mintedWei = FOUNDER_WEI;
   let elapsedMinutes = 0n;
   return Array.from({ length: 64 }, (_, epoch) => {
@@ -30,10 +32,7 @@ function buildSchedule() {
   });
 }
 
-module.exports = { INITIAL_REWARD_WEI, CLAIMS_PER_EPOCH, FOUNDER_WEI, CAP_WEI,
-  YEAR_MINUTES, cooldownMinutes, formatToken, buildSchedule };
-
-if (require.main === module) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const rows = buildSchedule();
   console.log("PROPOSAL ONLY: 10, 30, 60, 120... minutes; no chain transactions.");
   console.log("Idealized continuous participation, fixed address count; first-claim offsets, gas, block capacity and inactivity excluded.");
