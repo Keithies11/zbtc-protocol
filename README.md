@@ -1,6 +1,6 @@
-# ZBTC Protocol & Deflationary Mining Engine
+# ZBTC Protocol (experimental capped-supply claim token)
 
-Deflationary, Bitcoin-inspired proof-of-transaction mining ERC-20 token deployed on **Base Mainnet**.
+Experimental ERC-20 token on **Base Mainnet** with a public claim function, halving reward epochs and a 21M cap. Not proof-of-work and not deflationary (there is no burn).
 
 ## 📊 Live Smart Contract Details
 

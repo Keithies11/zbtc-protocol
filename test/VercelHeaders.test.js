@@ -57,8 +57,8 @@ describe("Vercel security headers", function () {
     const fetched = [...html.matchAll(/https:\/\/zynintel\.com\/(?:api|zbtc)\/[^"'`]*/g)];
     expect(fetched.length).to.be.greaterThan(0);
     expect(directive("connect-src")).to.deep.equal(["https://zynintel.com"]);
-    expect(directive("style-src")).to.include("https://fonts.googleapis.com");
-    expect(directive("font-src")).to.include("https://fonts.gstatic.com");
+    expect(directive("style-src")).to.not.include("https://fonts.googleapis.com");
+    expect(html).to.not.include("fonts.googleapis.com");
     expect(directive("img-src")).to.include("https://zynintel.com");
     expect(directive("default-src")).to.deep.equal(["'none'"]);
     expect(directive("frame-ancestors")).to.deep.equal(["'none'"]);

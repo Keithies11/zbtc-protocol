@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZBTC Miner Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js" integrity="sha384-gpR0Q6Hx/O+uevlbpbANbS0LWjbejPV1sqD/8w422l/fW8whGY0EPmKw3uG7ACYP" crossorigin="anonymous"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="icon" href="https://zynintel.com/media/zbtc-logo.svg">
   <style>
     :root {
@@ -468,7 +466,7 @@
         Checking current on-chain reward...
       </div>
       <button id="mineBtn" class="btn btn-primary" style="padding: 1rem 3rem; font-size: 1.15rem;" disabled>
-        ⛏️ Mine ZBTC Block
+        ⛏️ Claim ZBTC (sends a transaction)
       </button>
       <div id="cooldownMsg" class="cooldown-text">Connect Wallet to Mine</div>
       <div id="statusMsg" class="status-msg" role="status" aria-live="polite"></div>
@@ -497,17 +495,17 @@
 
     <section class="liquidity-panel" aria-label="ZBTC liquidity status">
       <div class="liquidity-header">
-        <p style="color: var(--accent); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;">Mining -&gt; Liquidity</p>
+        <p style="color: var(--accent); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;">Liquidity status</p>
         <h2>ZBTC Liquidity Status</h2>
       </div>
       <div class="liquidity-grid">
-        <div class="liquidity-stat"><span>Pool</span><strong>ZBTC / USDC</strong><a href="https://app.uniswap.org/explore/pools/base/0x14c457506122Cc78eBeb10A46B4d2CDac3083eF0" target="_blank" rel="noopener noreferrer">View ZBTC/USDC Pool ↗</a></div>
+        <div class="liquidity-stat"><span>Pool</span><strong>ZBTC / USDC</strong></div>
         <div class="liquidity-stat"><span>Reserves</span><strong id="poolReserves">Loading...</strong><small id="poolPrice" style="color: var(--text-dim);"></small></div>
-        <div class="liquidity-stat"><span>Actions</span><a href="https://app.uniswap.org/explore/pools/base/0x14c457506122Cc78eBeb10A46B4d2CDac3083eF0" target="_blank" rel="noopener noreferrer">Inspect low-liquidity pool</a><a href="https://app.uniswap.org/positions/v3/base/6051872" target="_blank" rel="noopener noreferrer">Review founder position — do not add funds for this link</a><a href="https://www.dextools.io/app/base/pair-explorer/0x14c457506122cc78ebeb10a46b4d2cdac3083ef0" target="_blank" rel="noopener noreferrer">View ZBTC/USDC pair chart ↗</a></div>
+        <div class="liquidity-stat"><span>Information only</span><strong>Not an invitation to trade</strong><small style="color: var(--text-dim);">Links to trading venues have been removed while a legal review is under way.</small></div>
       </div>
       <p id="poolLiquidityWarning" role="alert" hidden style="margin-top: 1rem; padding: 0.8rem 1rem; border: 1px solid rgba(248, 113, 113, 0.65); border-radius: 8px; background: rgba(127, 29, 29, 0.2); color: #fecaca;"></p>
-      <p style="margin-top: 1rem; color: var(--text-dim); line-height: 1.5;">Mine ZBTC -&gt; review the ZBTC/USDC pool -&gt; manage liquidity in your own wallet. Liquidity and market price can change; no cash value is guaranteed.</p>
-      <p style="margin-top: 0.75rem; color: #fbbf24; line-height: 1.5;"><strong>Concentration disclosure:</strong> the founder/operator wallet controls the deployed contract and the active LP positions, without a timelock or multisig, and holds most reported circulating ZBTC. Key compromise or founder action could change cooldown, sell pressure or pool depth. Inspect BaseScan and Uniswap directly; adding liquidity is optional and can lose funds.</p>
+      <p style="margin-top: 1rem; color: var(--text-dim); line-height: 1.5;">Liquidity and market price can change; no cash value is guaranteed. This page is not an invitation to buy, sell or provide liquidity.</p>
+      <p style="margin-top: 0.75rem; color: #fbbf24; line-height: 1.5;"><strong>Concentration disclosure:</strong> the founder/operator wallet controls the deployed contract and the active LP positions, without a timelock or multisig, and holds most reported circulating ZBTC. Key compromise or founder action could change cooldown, sell pressure or pool depth. Inspect BaseScan directly; adding liquidity is optional and can lose funds.</p>
       <div class="contract-box">ZBTC Contract: <a href="https://basescan.org/address/0x034b2F529dc9B647DA2c7BCb016064e74e32d7C2" target="_blank" rel="noopener noreferrer">0x034b2F529dc9B647DA2c7BCb016064e74e32d7C2</a></div>
     </section>
 
@@ -525,7 +523,7 @@
         <div id="statMines" class="card-value">Loading...</div>
       </div>
       <div class="card">
-        <div class="card-label">Circulating Supply</div>
+        <div class="card-label">Total Supply (includes the 1,000,000 founder allocation)</div>
         <div id="statCirculating" class="card-value">Loading...</div>
       </div>
     </div>
@@ -550,7 +548,7 @@
         <div class="trust-stat"><span>Current cooldown</span><strong id="trustCooldown">Loading...</strong></div>
         <div class="trust-stat"><span>Current owner</span><a id="trustOwner" href="https://basescan.org/address/0x034b2F529dc9B647DA2c7BCb016064e74e32d7C2#readContract" target="_blank" rel="noopener noreferrer">Loading...</a></div>
       </div>
-      <p style="margin-top: 1rem; color: var(--text-dim); line-height: 1.5;">Owner status is displayed for transparency; ownership may include administrative privileges. Values update from Base and can be unavailable if the RPC is down. Confirm contract source and transactions independently on BaseScan.</p>
+      <p style="margin-top: 1rem; color: var(--text-dim); line-height: 1.5;">Owner status is displayed for transparency. <strong>The contract owner can set the claim cooldown to any value at any time, with no delay, no upper limit and no multisig, including 0 (unlimited rapid claims) or a value so large that claiming stops.</strong> Values update from Base and can be unavailable if the RPC is down. Confirm contract source and transactions independently on BaseScan.</p>
       <div class="contract-box">
         <a href="https://basescan.org/address/0x034b2F529dc9B647DA2c7BCb016064e74e32d7C2" target="_blank" rel="noopener noreferrer">View contract on BaseScan ↗</a>
         · <a href="https://basescan.org/address/0x034b2F529dc9B647DA2c7BCb016064e74e32d7C2#code" target="_blank" rel="noopener noreferrer">Inspect published source ↗</a>
@@ -580,7 +578,7 @@
         ⚙️ Contract Owner Controls (<span id="ownerAddrLabel" style="font-family: monospace;"></span>)
       </div>
       <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">
-        Owner safety controls only increase the current cooldown to 30, 60 or 120 minutes. They do not enforce a halving schedule or prevent multi-address farming. Each change requires typed confirmation and a wallet signature; cancelling sends nothing. Current Cooldown: <strong id="ownerCurrentCd" style="color: #fff;">--</strong>
+        Owner safety controls in this page only increase the current cooldown to 30, 60 or 120 minutes; they are a limit of this page, not of the contract, whose owner function accepts any value. They do not enforce a halving schedule or prevent multi-address farming. Each change requires typed confirmation and a wallet signature; cancelling sends nothing. Current Cooldown: <strong id="ownerCurrentCd" style="color: #fff;">--</strong>
       </p>
       <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
         <button type="button" id="set30MinBtn" class="btn" style="font-size: 0.88rem; padding: 0.6rem 1.2rem; background: #eab308; color: #000;">
@@ -603,7 +601,11 @@
         <a href="https://x.com/ZYNIntel" target="_blank" rel="noopener noreferrer">X / Twitter</a>
         <a href="https://t.me/ZYNTrading_bot" target="_blank" rel="noopener noreferrer">Telegram Bot</a>
         <a href="https://zynintel.com/zbtc/stats" target="_blank" rel="noopener noreferrer">Leaderboard</a>
+        <a href="https://zynintel.com/privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>
+        <a href="https://zynintel.com/terms.html" target="_blank" rel="noopener noreferrer">Terms</a>
+        <a href="https://zynintel.com/risk-disclosure.html" target="_blank" rel="noopener noreferrer">Risk disclosure</a>
       </div>
+      <p style="margin-top: 0.75rem;">Operated by Keith O'Mahony, an individual in Ireland (hello@zynintel.com). ZBTC is an experimental token with no guaranteed value; nothing here is financial advice or an offer.</p>
     </footer>
   </div>
 

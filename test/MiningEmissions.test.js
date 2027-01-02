@@ -52,8 +52,9 @@ describe("Mining emissions proposal (read-only)", function () {
       expect(html.match(new RegExp(`id="${id}"`, "g"))).to.have.length(1);
     }
     expect(html).to.include("Concentration disclosure:");
-    expect(html).to.include("Review founder position — do not add funds for this link");
-    expect(html).to.include("https://www.dextools.io/app/base/pair-explorer/0x14c457506122cc78ebeb10a46b4d2cdac3083ef0");
+    expect(html).to.not.include("dextools.io");
+    expect(html).to.not.include("app.uniswap.org");
+    expect(html).to.include("not an invitation to buy, sell or provide liquidity");
     expect(html).to.not.include("Add Liquidity");
   });
 });
