@@ -20,7 +20,8 @@ Experimental ERC-20 token on **Base Mainnet** with a public claim function, halv
 - `scripts/mine.js`: Interactive CLI miner.
 - `scripts/autolooppMine.js`: Automated 24/7 background mining bot with cooldown sleeping logic.
 - `scripts/deployMainnet.js`: Pre-flight gas simulation and deployment script.
-- `vercel.json`: Configuration for instant Vercel static deployment.
+- `public/_headers`: Security headers for Cloudflare Pages (the live host). See `CLOUDFLARE-PAGES.md`.
+- `vercel.json`: Legacy Vercel configuration, kept only as a fallback until the Vercel project is deleted.
 
 ## 🔎 Transparency Dashboard
 
@@ -92,15 +93,13 @@ node server.js
 
 ---
 
-## 🌐 Phase 5 — Host Frontend on Vercel
+## 🌐 Phase 5 — Host Frontend on Cloudflare Pages
 
-1. Push `deflationary-zbtc` repository to GitHub.
-2. Sign in to [Vercel](https://vercel.com) and click **Add New Project**.
-3. Import your GitHub repository.
-4. Framework Preset: **Other / Static**.
-5. Output Directory: `public` (or leave default since `vercel.json` is included).
-6. Click **Deploy**.
-7. Attach custom domain (`zbtc.io` or `zynintel.com`).
+1. Push the repository to GitHub.
+2. In Cloudflare, go to **Workers & Pages → Create → Pages → Import an existing Git repository**.
+3. Framework preset: **None**. Build command: empty. Build output directory: `public`.
+4. Click **Save and Deploy**; `public/_headers` supplies the security headers.
+5. Attach the custom domain under **Custom domains** (live: `miner.zynintel.com`).
 
 ---
 
